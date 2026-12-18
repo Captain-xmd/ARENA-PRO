@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M0 0h32v24L16 32 0 24z%27 fill=%27%239d5cff%27/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
   <div class="announcement"><span class="live-dot"></span> ARENAPRO SEASON 01 IS LIVE <a href="#tournaments">Explore tournaments <span aria-hidden="true">→</span></a></div>
@@ -19,7 +19,7 @@
     <nav class="main-nav" id="mainNav">
       <a href="#games">Games</a><a href="#tournaments">Tournaments</a><a href="#leaderboard">Leaderboard</a><a href="#teams">Teams</a>
     </nav>
-    <div class="header-actions"><span class="user-chip" id="userChip" hidden><span id="userName"></span><button type="button" class="link-btn" id="logoutBtn">Log out</button></span><a class="login-link" href="#login" data-modal="login">Log in</a><a class="btn btn-small btn-primary" href="#register" data-modal="register">Create account <span>↗</span></a></div>
+    <div class="header-actions"><span class="user-chip" id="userChip" hidden><span id="userName"></span><button type="button" class="link-btn" id="logoutBtn">Log out</button></span><a class="btn btn-small btn-primary" id="enterBtn" href="#arena" hidden>Enter ArenaPro <span>↗</span></a><a class="login-link" href="#login" data-modal="login">Log in</a><a class="btn btn-small btn-primary" href="#register" data-modal="register">Create account <span>↗</span></a></div>
   </header>
 
   <main>
@@ -57,15 +57,37 @@
 
     <section class="section leaderboard-section" id="leaderboard"><div class="section-heading"><div><div class="eyebrow">THE ONES TO WATCH</div><h2>TOP <span>TEAMS</span></h2></div><span class="season-pill"><b></b> SEASON 01</span></div><div class="leaderboard-wrap"><div class="leaderboard-head"><span>RANK</span><span>TEAM</span><span>WINS</span><span>POINTS</span><span>STATUS</span></div><div id="leaderboardRows"></div></div><p class="demo-note">Rankings shown are sample data for the preview.</p></section>
 
-    <section class="cta-section" id="teams"><div class="cta-glow"></div><div class="eyebrow">YOUR SQUAD IS WAITING</div><h2>READY TO<br><span>MAKE HISTORY?</span></h2><p>Create your account and get ready for your first competition.</p><a class="btn btn-primary" href="#register" data-modal="register">Enter ArenaPro <span>↗</span></a></section>
+    <section class="cta-section" id="teams"><div class="cta-glow"></div><div class="eyebrow">YOUR SQUAD IS WAITING</div><h2>READY TO<br><span>MAKE HISTORY?</span></h2><p>Create your account and get ready for your first competition.</p><a class="btn btn-primary" href="#arena" data-enter>Enter ArenaPro <span>↗</span></a><p class="cta-sub">Already have an account? Log in and you go straight in.</p></section>
   </main>
 
-  <footer class="footer"><a class="brand" href="#"><span class="brand-mark">A</span><span>ARENA<span class="brand-accent">PRO</span></span></a><p>Built for players. Powered by competition.</p><div class="footer-links"><a href="#games">Games</a><a href="#tournaments">Tournaments</a><a href="#leaderboard">Rankings</a><a href="mailto:hello@arenapro.example">Contact</a></div><small>© 2026 ArenaPro. Independent esports platform concept. Not affiliated with game publishers.</small></footer>
+  <section class="hub" id="arenaHub" hidden aria-labelledby="hubTitle">
+    <div class="hub-inner">
+      <div class="hub-top">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> PLAYER HUB</div><h1 id="hubTitle">WELCOME, <span id="hubName">PLAYER</span></h1><p class="muted" id="hubEmail"></p></div>
+        <div class="hub-actions"><button type="button" class="btn btn-ghost btn-small" id="hubEditTag">Edit gamer tag</button><a class="btn btn-primary btn-small" href="#tournaments" id="hubBrowse">Browse tournaments <span>↗</span></a></div>
+      </div>
+      <form class="tag-form" id="tagForm" hidden><label for="tagInput">Gamer tag</label><input id="tagInput" maxlength="20" autocomplete="nickname" placeholder="e.g. ShadowKE"><button class="btn btn-primary btn-small" type="submit">Save</button><button class="link-btn" type="button" id="tagCancel">Cancel</button></form>
+      <div class="hub-stats" id="hubStats"></div>
+      <div class="hub-cols">
+        <div class="hub-main">
+          <div class="hub-card"><div class="hub-card-head"><h2>YOUR <span>GAMES</span></h2><small class="muted">Tap to pick your favourites</small></div><div class="chip-row" id="hubGames"></div></div>
+          <div class="hub-card"><div class="hub-card-head"><h2 id="recTitle">UP <span>NEXT</span></h2><small class="muted">DEMO TOURNAMENT DATA</small></div><div class="rec-list" id="hubTournaments"></div></div>
+        </div>
+        <aside class="hub-side">
+          <div class="hub-card"><div class="hub-card-head"><h2>GET <span>STARTED</span></h2></div><ul class="checklist" id="hubChecklist"></ul></div>
+          <div class="hub-card"><div class="hub-card-head"><h2>TOP <span>TEAMS</span></h2></div><div id="hubTeams"></div></div>
+          <button type="button" class="btn btn-ghost full-width" id="hubLogout">Log out</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer" id="siteFooter"><a class="brand" href="#"><span class="brand-mark">A</span><span>ARENA<span class="brand-accent">PRO</span></span></a><p>Built for players. Powered by competition.</p><div class="footer-links"><a href="#games">Games</a><a href="#tournaments">Tournaments</a><a href="#leaderboard">Rankings</a><a href="mailto:hello@arenapro.example">Contact</a></div><small>© 2026 ArenaPro. Independent esports platform concept. Not affiliated with game publishers.</small></footer>
 
   <dialog class="auth-modal detail-modal" id="detailModal" aria-labelledby="detailTitle"><button class="modal-close" id="detailClose" aria-label="Close">×</button><div id="detailBody"></div></dialog>
 
-  <dialog class="auth-modal" id="authModal" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="eyebrow">WELCOME TO THE ARENA</div><h2 id="modalTitle">CREATE YOUR ACCOUNT</h2><p id="modalText">The account system will be connected in the next development phase.</p><form id="demoForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="player@example.com" required><label for="password">Password</label><input id="password" type="password" placeholder="At least 8 characters" minlength="8" required><button class="btn btn-primary full-width" type="submit">Continue <span>↗</span></button></form><p class="form-message" id="formMessage" role="status"></p></dialog>
+  <dialog class="auth-modal" id="authModal" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="eyebrow">WELCOME TO THE ARENA</div><h2 id="modalTitle">CREATE YOUR ACCOUNT</h2><p id="modalText">Create your ArenaPro player account.</p><form id="demoForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="player@example.com" required><label for="password">Password</label><input id="password" type="password" placeholder="At least 8 characters" minlength="8" required><button class="btn btn-primary full-width" type="submit">Continue <span>↗</span></button></form><p class="form-message" id="formMessage" role="status"></p><p class="auth-switch"><span id="switchText"></span> <button type="button" class="text-btn" id="switchMode"></button></p></dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -80,7 +80,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 // ---- dialogs ----
 const modal=document.querySelector("#authModal"),detailModal=document.querySelector("#detailModal"),detailBody=document.querySelector("#detailBody");
 const demoForm=document.querySelector("#demoForm"),message=document.querySelector("#formMessage"),submitButton=demoForm.querySelector("button[type=submit]");
-let authMode="register",signedIn=false;
+let authMode="register",signedIn=false,currentUser=null,sessionReady=false;
 function backdropClose(d){d.addEventListener("click",e=>{const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})}
 [modal,detailModal].forEach(backdropClose);
 document.querySelector("#modalClose").addEventListener("click",()=>modal.close());
@@ -95,6 +95,8 @@ function openAuth(mode){
  document.querySelector("#password").autocomplete=login?"current-password":"new-password";
  submitButton.innerHTML=login?"Sign in <span>↗</span>":"Create account <span>↗</span>";
  message.textContent="";
+ document.querySelector("#switchText").textContent=login?"New to ArenaPro?":"Already have an account?";
+ document.querySelector("#switchMode").textContent=login?"Create account":"Log in";
  if(detailModal.open)detailModal.close();
  modal.showModal();
  document.querySelector("#email").focus();
@@ -122,7 +124,7 @@ demoForm.addEventListener("submit",async e=>{
    :await supabaseClient.auth.signUp({email,password,options:redirect});
   if(result.error)throw result.error;
   if(authMode==="register"&&!result.data.session){message.textContent="Account created. Check your email to confirm your address, then log in."}
-  else{message.textContent=authMode==="login"?"Signed in. Welcome back!":"Account created. Welcome to ArenaPro!";setTimeout(()=>modal.close(),900)}
+  else{message.textContent=authMode==="login"?"Signed in. Welcome back!":"Account created. Welcome to ArenaPro!";setTimeout(()=>{modal.close();goHub()},700)}
  }catch(error){message.textContent=friendlyError(error)}
  finally{submitButton.disabled=false}
 });
@@ -133,6 +135,7 @@ function renderSession(session){
  const user=session&&session.user;signedIn=!!user;
  authLinks.forEach(a=>a.hidden=signedIn);userChip.hidden=!signedIn;
  document.querySelector("#userName").textContent=user?user.email:"";
+ currentUser=user||null;sessionReady=true;route();
 }
 if(supabaseClient){
  supabaseClient.auth.getSession().then(({data})=>renderSession(data.session)).catch(()=>{});
@@ -192,3 +195,53 @@ if(!calm){
   requestAnimationFrame(tick)})();
  size();addEventListener("resize",size);
 })();
+
+// ---- player hub (shown after login) ----
+const mainEl=document.querySelector("main"),hub=document.querySelector("#arenaHub"),enterBtn=document.querySelector("#enterBtn"),hubGames=document.querySelector("#hubGames");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const profileKey=()=>"arenapro:profile:"+(currentUser?currentUser.id:"");
+function loadProfile(){try{return Object.assign({tag:"",games:[]},JSON.parse(localStorage.getItem(profileKey())||"{}"))}catch(e){return{tag:"",games:[]}}}
+function saveProfile(p){try{localStorage.setItem(profileKey(),JSON.stringify(p))}catch(e){}}
+const displayName=p=>p.tag||(currentUser.email||"player").split("@")[0];
+function goHub(){if(location.hash==="#arena")route();else location.hash="#arena"}
+function renderHub(){
+ if(!currentUser)return;
+ const p=loadProfile(),name=displayName(p);
+ document.querySelector("#hubName").textContent=name.toUpperCase();
+ document.querySelector("#hubEmail").textContent="Signed in as "+currentUser.email;
+ document.querySelector("#hubStats").innerHTML=[["TOURNAMENTS JOINED","0"],["TEAM","None yet"],["RANK","Unranked"],["FAVOURITE GAMES",String(p.games.length)]].map(([l,v])=>`<div class="stat-card"><small>${l}</small><strong>${v}</strong></div>`).join("");
+ hubGames.innerHTML=games.map(g=>`<button type="button" class="chip" data-g="${esc(g.name)}" aria-pressed="${p.games.includes(g.name)}">${esc(g.name)}</button>`).join("");
+ const picks=p.games.length?tournaments.filter(t=>p.games.includes(t.game)):tournaments.slice(0,4);
+ document.querySelector("#recTitle").innerHTML=p.games.length?'FOR <span>YOU</span>':'UP <span>NEXT</span>';
+ document.querySelector("#hubTournaments").innerHTML=picks.length?picks.map(t=>{const g=games.find(x=>x.name===t.game);return `<div class="rec-item"><img src="${cover(g.slug)}" onerror="coverFallback(this,'${g.slug}')" alt=""><div><strong>${esc(t.name)}</strong><span>${esc(t.game)} · ${esc(t.date)} · Fee ${esc(t.fee)} · Prize ${formatPrize(t.prizeAmount)}</span></div><button type="button" class="card-btn" data-open="${t.id}">View details ↗</button></div>`}).join(""):'<div class="empty-state">No tournaments for your games yet. Check back soon.</div>';
+ const steps=[[true,"Create your account"],[!!p.tag,"Choose your gamer tag"],[p.games.length>0,"Pick your favourite games"],[false,"Join your first tournament (opens soon)"]];
+ document.querySelector("#hubChecklist").innerHTML=steps.map(([d,t])=>`<li class="${d?"done":""}"><span class="tick">${d?"✓":""}</span>${t}</li>`).join("");
+ document.querySelector("#hubTeams").innerHTML=leaderboard.map(t=>`<div class="mini-team"><span class="team-avatar">${t.tag}</span>${t.name}<em>${t.points}</em></div>`).join("");
+}
+function route(){
+ const inHub=signedIn&&location.hash==="#arena";
+ if(location.hash==="#arena"&&sessionReady&&!signedIn&&!modal.open)openAuth("login");
+ document.body.classList.toggle("in-hub",inHub);
+ mainEl.hidden=inHub;hub.hidden=!inHub;
+ enterBtn.hidden=!signedIn||inHub;
+ if(inHub){renderHub();scrollTo(0,0)}
+}
+addEventListener("hashchange",()=>{
+ const was=hub.hidden===false;route();
+ // leaving the hub for a landing-page anchor: scroll once the page is visible again
+ if(was&&location.hash!=="#arena"){const t=location.hash.length>1&&document.querySelector(location.hash);if(t)t.scrollIntoView()}
+});
+document.querySelectorAll("[data-enter]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();signedIn?goHub():openAuth("login")}));
+enterBtn.addEventListener("click",e=>{e.preventDefault();goHub()});
+document.querySelector("#switchMode").addEventListener("click",()=>openAuth(authMode==="login"?"register":"login"));
+document.querySelector("#hubLogout").addEventListener("click",()=>document.querySelector("#logoutBtn").click());
+document.querySelector("#logoutBtn").addEventListener("click",()=>{if(location.hash==="#arena")history.replaceState(null,"",location.pathname+location.search);route()});
+hubGames.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;const p=loadProfile(),n=b.dataset.g;p.games=p.games.includes(n)?p.games.filter(x=>x!==n):[...p.games,n];saveProfile(p);renderHub()});
+document.querySelector("#hubTournaments").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;grid.querySelector(`[data-tournament="${b.dataset.open}"]`)?.click()});
+const tagForm=document.querySelector("#tagForm"),tagInput=document.querySelector("#tagInput");
+document.querySelector("#hubEditTag").addEventListener("click",()=>{tagInput.value=loadProfile().tag;tagForm.hidden=false;tagInput.focus()});
+document.querySelector("#tagCancel").addEventListener("click",()=>tagForm.hidden=true);
+tagForm.addEventListener("submit",e=>{e.preventDefault();const p=loadProfile();p.tag=tagInput.value.trim().slice(0,20);saveProfile(p);tagForm.hidden=true;renderHub()});
+document.querySelector("#hubBrowse").addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"",location.pathname+location.search);route();document.querySelector("#tournaments").scrollIntoView()});
+if(!supabaseClient){sessionReady=true}
+route();
