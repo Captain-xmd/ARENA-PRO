@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c1a66b"/><stop offset="1" stop-color="#43351f"/></linearGradient><radialGradient id="glow"><stop stop-color="#c1a66b" stop-opacity=".8"/><stop offset="1" stop-color="#c1a66b" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="360" fill="#0d101b"/><rect width="640" height="360" fill="url(#g)" opacity=".23"/>
+<circle cx="470" cy="155" r="190" fill="url(#glow)" opacity=".65"/><path d="M350 -30L680 20L480 390L250 390Z" fill="url(#g)" opacity=".22"/>
+<path d="M0 290L250 150L410 360H0Z" fill="#05070d" opacity=".42"/>
+<g fill="none" stroke="#c1a66b" stroke-opacity=".45"><circle cx="475" cy="165" r="112" stroke-width="2"/><circle cx="475" cy="165" r="82"/><path d="M350 165h250M475 40v250"/></g>
+<text x="470" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="120" font-weight="800" fill="#fff" fill-opacity=".85">CS</text>
+<path d="M32 30h576M32 330h576" stroke="#fff" stroke-opacity=".22"/>
+<text x="38" y="265" font-family="Arial,sans-serif" font-size="39" font-weight="800" letter-spacing="1.5" fill="#fff">COUNTER-STRIKE 2</text>
+<text x="40" y="298" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#c1a66b">TACTICAL FPS</text>
+<text x="40" y="55" font-family="Arial,sans-serif" font-size="10" letter-spacing="4" fill="#fff" fill-opacity=".7">ARENAPRO / GAME SERIES</text></svg>

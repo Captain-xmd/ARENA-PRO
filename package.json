@@ -1,0 +1,9 @@
+{
+  "name": "arena-pro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ArenaPro esports tournament platform frontend",
+  "scripts": {
+    "start": "npx --yes serve . -l 3000"
+  }
+}
